@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TrueTone™ In-Call Defense Hub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .font-mono-code { font-family: 'JetBrains Mono', monospace; }
+
+        .ambient-light-bg {
+            background-color: #F8FAFC;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(224, 242, 254, 0.7) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(254, 243, 199, 0.45) 0px, transparent 50%),
+                radial-gradient(at 50% 50%, rgba(241, 245, 249, 0.5) 0px, transparent 100%);
+        }
+
+        .clean-card {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(226, 232, 240, 0.85);
+            box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.04);
+        }
+
+        .phone-canvas {
+            background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 60%, #F1F5F9 100%);
+        }
+
+        @keyframes amber-glow {
+            0%, 100% { box-shadow: 0 10px 30px -5px rgba(245, 158, 11, 0.25); border-color: rgba(245, 158, 11, 0.6); }
+            50% { box-shadow: 0 15px 40px -5px rgba(245, 158, 11, 0.45); border-color: rgba(217, 119, 6, 1); }
+        }
+        .amber-alert-card {
+            animation: amber-glow 1.4s infinite ease-in-out;
+        }
+
+        @keyframes soft-pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.6; transform: scale(0.95); }
+        }
+        .live-dot-pulse {
+            animation: soft-pulse 1.8s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="ambient-light-bg text-slate-800 min-h-screen flex items-center justify-center p-4 lg:p-8 select-none">
+
+    <div class="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-center justify-center relative z-10">
+
+        <!-- LEFT COLUMN: SMARTPHONE INTERFACE -->
+        <div class="lg:col-span-5 flex justify-center">
+            <div class="relative w-[360px] h-[730px] rounded-[48px] p-5 shadow-[0_20px_60px_-15px_rgba(15,23,42,0.12)] border-[5px] border-slate-300/80 phone-canvas flex flex-col justify-between overflow-hidden">
+                
+                <!-- Ear Speaker & Sensor Camera -->
+                <div class="absolute top-3 left-1/2 -translate-x-1/2 flex items-center gap-2 z-30">
+                    <div class="w-12 h-1 bg-slate-300 rounded-full"></div>
+                    <div class="w-3 h-3 bg-slate-900 rounded-full flex items-center justify-center">
+                        <div class="w-1 h-1 bg-slate-700 rounded-full"></div>
+                    </div>
+                </div>
+
+                <!-- Status Bar -->
+                <div class="flex justify-between items-center text-[11px] font-mono-code text-slate-500 px-3 pt-3 z-20">
+                    <span class="font-semibold text-slate-700">10:48</span>
+                    <div class="flex items-center gap-1.5 text-[10px]">
+                        <span class="font-semibold">VoLTE</span>
+                        <span>📶</span>
+                        <span>78%</span>
+                    </div>
+                </div>
+
+                <!-- Caller Identity Card -->
+                <div class="flex flex-col items-center mt-2 z-20">
+                    <div class="flex items-center gap-1.5 text-[11px] text-slate-500 font-mono-code mb-1">
+                        <span id="callClockDot" class="w-2 h-2 rounded-full bg-emerald-500 live-dot-pulse"></span>
+                        <span id="callDuration">00:26</span>
+                    </div>
+
+                    <!-- Clean Avatar with Shield Indicator -->
+                    <div class="relative my-1">
+                        <div class="w-20 h-20 rounded-full bg-slate-100 border-2 border-slate-200 flex items-center justify-center text-3xl shadow-sm relative z-10 text-slate-600">
+                            👤
+                        </div>
+                        <div id="shieldBadge" class="absolute -bottom-1 -right-1 z-20 bg-emerald-500 text-white rounded-full p-1 border-2 border-white shadow-sm">
+                            <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 1.944A11.954 11.954 0 012.166 5C2.056 5.649 2 6.319 2 7c0 5.225 3.34 9.67 8 11.317C14.66 16.67 18 12.225 18 7c0-.682-.057-1.35-.166-2.001A11.954 11.954 0 0110 1.944zM11 14a1 1 0 11-2 0 1 1 0 012 0zm0-7a1 1 0 10-2 0v3a1 1 0 102 0V7z" clip-rule="evenodd"></path></svg>
+                        </div>
+                    </div>
+
+                    <h2 class="text-lg font-bold text-slate-900 tracking-tight mt-1">Unknown Caller</h2>
+                    <p class="text-xs text-slate-500 font-mono-code tracking-wider">+91 9345731930</p>
+                    
+                    <div id="callStateBadge" class="mt-2 px-3 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 transition-all duration-300">
+                        TrueTone Active: Protected
+                    </div>
+                </div>
+
+                <!-- 15-SECOND INTERACTIVE VERIFICATION MODAL -->
+                <div id="verificationModal" class="hidden absolute inset-x-3 top-36 z-50 rounded-2xl p-4 bg-white/95 border-2 border-amber-400 shadow-2xl backdrop-blur-xl amber-alert-card flex flex-col gap-3">
+                    <div class="flex items-center gap-2.5">
+                        <div class="p-2 rounded-xl bg-amber-50 text-amber-600 text-lg border border-amber-200">🛡️</div>
+                        <div>
+                            <div class="text-[11px] font-extrabold uppercase text-amber-800 tracking-wider">Device Verification Required</div>
+                            <div class="text-[10px] text-slate-600">Confidential request detected. Take defensive action.</div>
+                        </div>
+                    </div>
+
+                    <!-- Progress Bar & Timer -->
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-[10px] font-mono-code text-slate-600 font-medium">
+                            <span>Auto-Disconnecting in:</span>
+                            <span id="countdownLabel" class="text-amber-700 font-bold">15s</span>
+                        </div>
+                        <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden border border-slate-200/70">
+                            <div id="countdownBar" class="bg-amber-500 h-full w-full transition-all duration-1000 ease-linear"></div>
+                        </div>
+                    </div>
+
+                    <!-- Action Choices -->
+                    <div class="grid grid-cols-2 gap-2 pt-1 text-xs">
+                        <button onclick="putCallOnHold()" class="py-2.5 px-2 rounded-xl bg-amber-500 hover:bg-amber-600 font-bold text-white shadow-sm transition active:scale-95 flex items-center justify-center gap-1.5">
+                            <span>⏸️</span> Hold Call
+                        </button>
+                        <button onclick="userPicksDisconnect()" class="py-2.5 px-2 rounded-xl bg-red-600 hover:bg-red-700 font-bold text-white shadow-sm transition active:scale-95 flex items-center justify-center gap-1.5">
+                            <span>📞</span> Disconnect
+                        </button>
+                    </div>
+                </div>
+
+                <!-- SUBTITLE PREVIEW CARD -->
+                <div class="px-2 z-20">
+                    <div class="p-3 rounded-2xl bg-white/90 border border-slate-200/80 shadow-sm text-[11px] leading-relaxed">
+                        <div class="text-[9px] font-mono-code text-slate-400 flex justify-between items-center mb-1">
+                            <span>LIVE SPEECH FEED</span>
+                            <span id="micLiveDot" class="text-slate-400 font-bold">● STANDBY</span>
+                        </div>
+                        <div id="phoneSubtitle" class="text-slate-600 italic min-h-[36px] line-clamp-2">
+                            Press "Start Monitoring" to listen to incoming speech...
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DIALER ACTION MATRIX (WITH FUNCTIONAL HOLD TOGGLE) -->
+                <div class="grid grid-cols-3 gap-y-3 gap-x-2 text-center text-xs text-slate-600 px-1 z-20">
+                    <button class="flex flex-col items-center gap-1 p-2 rounded-2xl bg-white hover:bg-slate-50 border border-slate-200/60 shadow-sm active:scale-95 transition">
+                        <span class="text-base">🎙️</span>
+                        <span class="text-[10px] font-medium">Mute</span>
+                    </button>
+                    <button class="flex flex-col items-center gap-1 p-2 rounded-2xl bg-white hover:bg-slate-50 border border-slate-200/60 shadow-sm active:scale-95 transition">
+                        <span class="text-base">🔢</span>
+                        <span class="text-[10px] font-medium">Keypad</span>
+                    </button>
+                    <button class="flex flex-col items-center gap-1 p-2 rounded-2xl bg-blue-50 text-blue-700 border border-blue-200 shadow-sm">
+                        <span class="text-base">🔊</span>
+                        <span class="text-[10px] font-medium">Speaker</span>
+                    </button>
+                    <button class="flex flex-col items-center gap-1 p-2 rounded-2xl bg-white hover:bg-slate-50 border border-slate-200/60 shadow-sm active:scale-95 transition">
+                        <span class="text-base">➕</span>
+                        <span class="text-[10px] font-medium">Add call</span>
+                    </button>
+                    
+                    <!-- FUNCTIONAL HOLD / UNHOLD BUTTON -->
+                    <button id="dialerHoldBtn" onclick="toggleCallHold()" class="flex flex-col items-center gap-1 p-2 rounded-2xl bg-white hover:bg-slate-50 border border-slate-200/60 shadow-sm transition active:scale-95">
+                        <span id="dialerHoldIcon" class="text-base">⏸️</span>
+                        <span id="dialerHoldLabel" class="text-[10px] font-medium">Hold</span>
+                    </button>
+
+                    <button class="flex flex-col items-center gap-1 p-2 rounded-2xl bg-white hover:bg-slate-50 border border-slate-200/60 shadow-sm active:scale-95 transition">
+                        <span class="text-base">📹</span>
+                        <span class="text-[10px] font-medium">Video</span>
+                    </button>
+                </div>
+
+                <!-- Disconnect Action -->
+                <div class="flex justify-center pb-2 z-20">
+                    <button onclick="userPicksDisconnect()" class="w-14 h-14 rounded-full bg-red-600 hover:bg-red-500 active:scale-90 flex items-center justify-center text-xl shadow-lg shadow-red-500/20 text-white transition duration-200">
+                        📞
+                    </button>
+                </div>
+
+                <!-- Phone Base Indicator -->
+                <div class="w-32 h-1 bg-slate-300 rounded-full mx-auto -mb-1"></div>
+            </div>
+        </div>
+
+        <!-- RIGHT COLUMN: TELEMETRY & SPEECH DASHBOARD -->
+        <div class="lg:col-span-7 flex flex-col gap-4">
+
+            <!-- HEADER BAR -->
+            <div class="clean-card p-5 rounded-3xl flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <h1 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+                        TrueTone™ In-Call Protection Suite
+                    </h1>
+                    <p class="text-xs text-slate-500 mt-0.5">XLS-R-300M Acoustics + Phi-3 Semantic Intent Analysis</p>
+                </div>
+                <div class="flex gap-2">
+                    <button id="startBtn" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 active:scale-95 text-xs font-semibold text-white rounded-xl transition shadow-sm">
+                        Start Monitoring
+                    </button>
+                    <button id="stopBtn" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 active:scale-95 text-xs font-semibold text-slate-700 rounded-xl transition disabled:opacity-40" disabled>
+                        Stop
+                    </button>
+                </div>
+            </div>
+
+            <!-- DUAL SPEECH TELEMETRY STREAM -->
+            <div class="clean-card p-5 rounded-3xl flex flex-col gap-3">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Dual Speech Telemetry Stream</h3>
+                    <span class="text-[10px] font-mono-code text-slate-400">Multi-Layer Speech Verification</span>
+                </div>
+
+                <!-- 1. Live Instant Transcript (Client-side Web Speech) -->
+                <div class="p-3.5 rounded-2xl bg-sky-50/50 border border-sky-100">
+                    <div class="flex justify-between items-center text-[10px] font-mono-code mb-1">
+                        <span class="text-sky-700 font-bold flex items-center gap-1.5">
+                            <span class="w-1.5 h-1.5 rounded-full bg-sky-500 live-dot-pulse"></span>
+                            Live Instant Transcript (Zero-Latency)
+                        </span>
+                        <span class="text-sky-600/70">Client Engine</span>
+                    </div>
+                    <div id="liveTranscript" class="text-xs text-sky-900 italic font-mono-code min-h-[22px]">
+                        Waiting for caller voice...
+                    </div>
+                </div>
+
+                <!-- 2. Model Verified Transcript (Backend Whisper) -->
+                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70">
+                    <div class="flex justify-between items-center text-[10px] font-mono-code mb-1">
+                        <span class="text-slate-700 font-bold flex items-center gap-1.5">
+                            <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+                            Model Verified Transcript (VAD Chunked)
+                        </span>
+                        <span class="text-slate-400">faster-whisper</span>
+                    </div>
+                    <div id="modelTranscript" class="text-xs text-slate-800 font-medium min-h-[22px]">
+                        -
+                    </div>
+                </div>
+            </div>
+
+            <!-- RISK METERS -->
+            <div class="clean-card p-5 rounded-3xl grid grid-cols-1 md:grid-cols-2 gap-4">
+                
+                <!-- Acoustic Spoof Risk -->
+                <div class="p-3.5 rounded-2xl bg-slate-50/80 border border-slate-200/70 flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-center text-xs font-semibold text-slate-700">
+                            <span>AI Voice Risk</span>
+                            <span id="spoofScore" class="font-mono-code text-blue-600 font-bold">0.00</span>
+                        </div>
+                        <p class="text-[10px] text-slate-400 mt-0.5">Neural vocoder artifact index (XLS-R)</p>
+                    </div>
+                    <div class="w-full bg-slate-200/80 h-2 rounded-full overflow-hidden mt-3">
+                        <div id="spoofBar" class="bg-blue-600 h-full w-[0%] transition-all duration-500"></div>
+                    </div>
+                </div>
+
+                <!-- Semantic Intent Risk -->
+                <div class="p-3.5 rounded-2xl bg-slate-50/80 border border-slate-200/70 flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-center text-xs font-semibold text-slate-700">
+                            <span>Semantic Intent Risk</span>
+                            <span id="intentScore" class="font-mono-code text-indigo-600 font-bold">0.00</span>
+                        </div>
+                        <p class="text-[10px] text-slate-400 mt-0.5">Confidential data extraction score (Phi-3)</p>
+                    </div>
+                    <div class="w-full bg-slate-200/80 h-2 rounded-full overflow-hidden mt-3">
+                        <div id="intentBar" class="bg-indigo-600 h-full w-[0%] transition-all duration-500"></div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- 4-QUADRANT VERDICT CARD -->
+            <div class="clean-card p-5 rounded-3xl flex items-center justify-between border-l-4 transition-all duration-300" id="verdictBorder" style="border-left-color: #94A3B8;">
+                <div>
+                    <span class="text-[10px] font-mono-code text-slate-400 uppercase tracking-widest block">4-Quadrant Security Verdict</span>
+                    <span id="verdictText" class="text-base font-bold text-slate-700">Awaiting Telephony Stream...</span>
+                </div>
+                <div id="verdictPill" class="px-3 py-1 rounded-xl text-xs font-mono-code bg-slate-100 text-slate-600 border border-slate-200 font-medium">
+                    IDLE
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+    const workletCode = `
+    class PCMProcessor extends AudioWorkletProcessor {
+        process(inputs, outputs, parameters) {
+            const input = inputs[0];
+            if (input && input.length > 0 && input[0]) {
+                const channelData = input[0];
+                const pcm16 = new Int16Array(channelData.length);
+                for (let i = 0; i < channelData.length; i++) {
+                    const s = Math.max(-1, Math.min(1, channelData[i]));
+                    pcm16[i] = s < 0 ? s * 0x8000 : s * 0x7FFF;
+                }
+                this.port.postMessage(pcm16.buffer, [pcm16.buffer]);
+            }
+            return true;
+        }
+    }
+    registerProcessor('pcm-processor', PCMProcessor);
+    `;
+
+    let ws = null;
+    let audioContext = null;
+    let mediaStream = null;
+    let source = null;
+    let workletNode = null;
+    let recognition = null;
+
+    // ACTIVE CALL STATE TRACKING
+    let isMonitoringActive = false;
+    let isCallOnHold = false;
+
+    // 15-SECOND VERIFICATION COUNTDOWN STATE
+    let countdownInterval = null;
+    let countdownSeconds = 15;
+
+    const startBtn = document.getElementById('startBtn');
+    const stopBtn = document.getElementById('stopBtn');
+    const liveTranscriptEl = document.getElementById('liveTranscript');
+    const modelTranscriptEl = document.getElementById('modelTranscript');
+    const phoneSubtitle = document.getElementById('phoneSubtitle');
+    const micLiveDot = document.getElementById('micLiveDot');
+    const callStateBadge = document.getElementById('callStateBadge');
+    const dialerHoldBtn = document.getElementById('dialerHoldBtn');
+    const dialerHoldIcon = document.getElementById('dialerHoldIcon');
+    const dialerHoldLabel = document.getElementById('dialerHoldLabel');
+
+    // 1. LIVE CLIENT-SIDE TRANSCRIPTION (WEB SPEECH API)
+    function initLiveSpeechRecognition() {
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRecognition) {
+            liveTranscriptEl.innerText = "[Web Speech API not supported in this browser]";
+            return;
+        }
+
+        recognition = new SpeechRecognition();
+        recognition.continuous = true;
+        recognition.interimResults = true;
+        recognition.lang = 'en-US';
+
+        recognition.onresult = (event) => {
+            // If the call is placed on hold, ignore new spoken audio
+            if (isCallOnHold) return;
+
+            let interimTranscript = '';
+            for (let i = event.resultIndex; i < event.results.length; ++i) {
+                interimTranscript += event.results[i][0].transcript;
+            }
+            if (interimTranscript.trim() !== '') {
+                liveTranscriptEl.innerText = interimTranscript;
+                phoneSubtitle.innerText = `"${interimTranscript}"`;
+            }
+        };
+
+        recognition.onerror = (e) => console.warn("Live ASR warning:", e.error);
+        recognition.onend = () => {
+            if (!isMonitoringActive || isCallOnHold) return;
+            try { recognition.start(); } catch(e) {}
+        };
+
+        try { recognition.start(); } catch(e) {}
+    }
+
+    // 2. CONNECT TO FASTAPI WEBSOCKET AND AUDIO HARDWARE
+    startBtn.onclick = async () => {
+       const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
+ws = new WebSocket(`${wsProtocol}//${location.host}/ws/stream`);
+        
+        ws.onopen = async () => {
+            isMonitoringActive = true;
+            isCallOnHold = false;
+
+            startBtn.disabled = true;
+            stopBtn.disabled = false;
+            liveTranscriptEl.innerText = "Listening...";
+            micLiveDot.innerText = "● LIVE MIC ACTIVE";
+            micLiveDot.className = "text-emerald-600 font-bold live-dot-pulse";
+            callStateBadge.innerText = "TrueTone Active: Monitoring Active";
+            callStateBadge.className = "mt-2 px-3 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200";
+
+            initLiveSpeechRecognition();
+
+            mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            audioContext = new AudioContext({ sampleRate: 16000 });
+            
+            const blob = new Blob([workletCode], { type: 'application/javascript' });
+            const workletUrl = URL.createObjectURL(blob);
+            await audioContext.audioWorklet.addModule(workletUrl);
+            
+            workletNode = new AudioWorkletNode(audioContext, 'pcm-processor');
+            
+            // Only pipe audio bytes to backend if call is NOT on hold
+            workletNode.port.onmessage = (e) => {
+                if (ws && ws.readyState === WebSocket.OPEN && !isCallOnHold) {
+                    ws.send(e.data);
+                }
+            };
+
+            source = audioContext.createMediaStreamSource(mediaStream);
+            source.connect(workletNode);
+            workletNode.connect(audioContext.destination);
+        };
+
+        // HANDLE INCOMING MESSAGES FROM BACKEND DETECTOR
+        ws.onmessage = (event) => {
+            if (isCallOnHold) return;
+
+            const data = JSON.parse(event.data);
+            
+            modelTranscriptEl.innerText = data.transcript || "[Silence]";
+            document.getElementById('spoofScore').innerText = Number(data.spoof_score).toFixed(3);
+            document.getElementById('intentScore').innerText = Number(data.intent_score).toFixed(3);
+            
+            document.getElementById('spoofBar').style.width = `${Math.min(100, data.spoof_score * 100)}%`;
+            document.getElementById('intentBar').style.width = `${Math.min(100, data.intent_score * 100)}%`;
+
+            const verdictText = document.getElementById('verdictText');
+            const verdictPill = document.getElementById('verdictPill');
+            const verdictBorder = document.getElementById('verdictBorder');
+
+            verdictText.innerText = data.verdict;
+
+            // EVALUATE 4-QUADRANT VERDICT
+            if (data.verdict.toLowerCase().includes("required trusted-device verification")) {
+                verdictText.className = "text-base font-bold text-amber-700";
+                verdictPill.className = "px-3 py-1 rounded-xl text-xs font-mono-code bg-amber-50 text-amber-800 border border-amber-300 font-bold";
+                verdictPill.innerText = "DEVICE VERIFY";
+                verdictBorder.style.borderLeftColor = "#f59e0b";
+                
+                triggerVerificationModal();
+
+            } else if (data.verdict.toLowerCase().includes("hold the action")) {
+                verdictText.className = "text-base font-bold text-red-700";
+                verdictPill.className = "px-3 py-1 rounded-xl text-xs font-mono-code bg-red-50 text-red-800 border border-red-300 font-bold animate-pulse";
+                verdictPill.innerText = "CRITICAL HOLD";
+                verdictBorder.style.borderLeftColor = "#ef4444";
+                putCallOnHold();
+
+            } else if (data.verdict.toLowerCase().includes("warn")) {
+                verdictText.className = "text-base font-bold text-amber-600";
+                verdictPill.className = "px-3 py-1 rounded-xl text-xs font-mono-code bg-amber-50 text-amber-700 border border-amber-200";
+                verdictPill.innerText = "WARNING";
+                verdictBorder.style.borderLeftColor = "#f59e0b";
+
+            } else {
+                verdictText.className = "text-base font-bold text-emerald-700";
+                verdictPill.className = "px-3 py-1 rounded-xl text-xs font-mono-code bg-emerald-50 text-emerald-700 border border-emerald-200";
+                verdictPill.innerText = "SAFE (CONTINUE)";
+                verdictBorder.style.borderLeftColor = "#10b981";
+            }
+        };
+
+        ws.onclose = () => {
+            if (!startBtn.disabled) return;
+            stopBtn.click();
+        };
+    };
+
+    // 3. 15-SECOND INTERACTIVE VERIFICATION MODAL LOGIC
+    function triggerVerificationModal() {
+        if (countdownInterval) return;
+
+        const modal = document.getElementById('verificationModal');
+        modal.classList.remove('hidden');
+
+        countdownSeconds = 15;
+        updateCountdownUI();
+
+        countdownInterval = setInterval(() => {
+            countdownSeconds--;
+            updateCountdownUI();
+
+            if (countdownSeconds <= 0) {
+                clearInterval(countdownInterval);
+                countdownInterval = null;
+                userPicksDisconnect(true);
+            }
+        }, 1000);
+    }
+
+    function updateCountdownUI() {
+        document.getElementById('countdownLabel').innerText = `${countdownSeconds}s`;
+        const percentage = (countdownSeconds / 15) * 100;
+        document.getElementById('countdownBar').style.width = `${percentage}%`;
+    }
+
+    // 4. FUNCTIONAL HOLD / UN-HOLD STATE MACHINE
+    function toggleCallHold() {
+        if (!isMonitoringActive) return;
+
+        if (isCallOnHold) {
+            resumeCall();
+        } else {
+            putCallOnHold();
+        }
+    }
+
+    function putCallOnHold() {
+        if (countdownInterval) {
+            clearInterval(countdownInterval);
+            countdownInterval = null;
+        }
+        document.getElementById('verificationModal').classList.add('hidden');
+
+        isCallOnHold = true;
+
+        // Visual updates for Hold State
+        callStateBadge.innerText = "CALL ON HOLD (PROTECTED)";
+        callStateBadge.className = "mt-2 px-3 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-800 border border-amber-300 animate-pulse";
+        
+        dialerHoldBtn.className = "flex flex-col items-center gap-1 p-2 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white shadow-md shadow-amber-500/20 transition active:scale-95";
+        dialerHoldIcon.innerText = "▶️";
+        dialerHoldLabel.innerText = "Unhold";
+        
+        micLiveDot.innerText = "⏸ AUDIO PAUSED";
+        micLiveDot.className = "text-amber-600 font-bold";
+        phoneSubtitle.innerText = "[Call placed on hold. Tap 'Unhold' to resume speaking]";
+    }
+
+    function resumeCall() {
+        isCallOnHold = false;
+
+        // Visual updates for Resumed State
+        callStateBadge.innerText = "TrueTone Active: Protected";
+        callStateBadge.className = "mt-2 px-3 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 transition-all duration-300";
+        
+        dialerHoldBtn.className = "flex flex-col items-center gap-1 p-2 rounded-2xl bg-white hover:bg-slate-50 border border-slate-200/60 shadow-sm text-slate-600 transition active:scale-95";
+        dialerHoldIcon.innerText = "⏸️";
+        dialerHoldLabel.innerText = "Hold";
+
+        micLiveDot.innerText = "● LIVE MIC ACTIVE";
+        micLiveDot.className = "text-emerald-600 font-bold live-dot-pulse";
+        phoneSubtitle.innerText = "Call resumed. Listening...";
+
+        // Restart speech recognition engine if it went idle
+        if (recognition) {
+            try { recognition.start(); } catch(e) {}
+        }
+    }
+
+    function userPicksDisconnect(isAuto = false) {
+        if (countdownInterval) {
+            clearInterval(countdownInterval);
+            countdownInterval = null;
+        }
+        document.getElementById('verificationModal').classList.add('hidden');
+        
+        stopBtn.click();
+
+        callStateBadge.innerText = isAuto ? "AUTO-DISCONNECTED (TIMEOUT)" : "CALL DISCONNECTED";
+        callStateBadge.className = "mt-2 px-3 py-0.5 rounded-full text-[10px] font-semibold bg-red-50 text-red-700 border border-red-200";
+        phoneSubtitle.innerText = "[Call terminated by TrueTone Security Engine]";
+    }
+
+    // 5. STOP MONITORING / CLEANUP
+    stopBtn.onclick = async () => {
+        isMonitoringActive = false;
+        isCallOnHold = false;
+
+        if (countdownInterval) {
+            clearInterval(countdownInterval);
+            countdownInterval = null;
+        }
+        if (recognition) {
+            try { recognition.stop(); } catch(e) {}
+        }
+        if (workletNode) workletNode.disconnect();
+        if (source) source.disconnect();
+        if (mediaStream) mediaStream.getTracks().forEach(t => t.stop());
+        if (audioContext && audioContext.state !== 'closed') await audioContext.close();
+        if (ws && ws.readyState === WebSocket.OPEN) ws.close();
+        
+        startBtn.disabled = false;
+        stopBtn.disabled = true;
+        micLiveDot.innerText = "● STANDBY";
+        micLiveDot.className = "text-slate-400 font-bold";
+        dialerHoldBtn.className = "flex flex-col items-center gap-1 p-2 rounded-2xl bg-white hover:bg-slate-50 border border-slate-200/60 shadow-sm text-slate-600";
+        dialerHoldIcon.innerText = "⏸️";
+        dialerHoldLabel.innerText = "Hold";
+    };
+
+    // Incremental Call Clock
+    let callSec = 26;
+    setInterval(() => {
+        if (isCallOnHold) return; // Freeze call elapsed timer while on hold
+        callSec++;
+        const mins = String(Math.floor(callSec / 60)).padStart(2, '0');
+        const secs = String(callSec % 60).padStart(2, '0');
+        document.getElementById('callDuration').innerText = `${mins}:${secs}`;
+    }, 1000);
+    </script>
+</body>
+</html>
