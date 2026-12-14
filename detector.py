@@ -1,35 +1,58 @@
 import torch
 import torch.nn as nn
-from transformers import Wav2Vec2Model, Wav2Vec2FeatureExtractor
+from transformers import AutoFeatureExtractor, AutoModelForAudioClassification
 from faster_whisper import WhisperModel
 import httpx
 import numpy as np
 import re
+import json
 
 class SpoofDetectorHead(nn.Module):
-    def __init__(self, base_model="facebook/wav2vec2-xls-r-300m"):
+    def __init__(self, base_model="MelodyMachine/Deepfake-audio-detection-V2", alpha=0.6):
         super().__init__()
-        self.feature_extractor = Wav2Vec2FeatureExtractor.from_pretrained(base_model)
-        self.xlsr = Wav2Vec2Model.from_pretrained(base_model)
-        
-        for param in self.xlsr.parameters():
-            param.requires_grad = False
-            
-        self.classifier = nn.Sequential(
-            nn.Linear(self.xlsr.config.hidden_size, 256),
-            nn.ReLU(),
-            nn.Dropout(0.3),
-            nn.Linear(256, 1),
-            nn.Sigmoid()
-        )
+        self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        self.feature_extractor = AutoFeatureExtractor.from_pretrained(base_model)
+        self.model = AutoModelForAudioClassification.from_pretrained(base_model).to(self.device)
+        self.model.eval()
 
-    def forward(self, audio_array):
-        inputs = self.feature_extractor(audio_array, sampling_rate=16000, return_tensors="pt")
+        self.fake_idx = self._resolve_fake_index()
+        self.alpha = alpha
+        self.smoothed_score = None
+
+    def _resolve_fake_index(self) -> int:
+        id2label = getattr(self.model.config, "id2label", {})
+        for idx, label in id2label.items():
+            if any(tag in str(label).lower() for tag in ("fake", "spoof", "ai", "synthetic")):
+                return int(idx)
+        return 1
+
+    def reset(self):
+        self.smoothed_score = None
+
+    def forward(self, audio_array: np.ndarray) -> float:
+        if audio_array is None or len(audio_array) < 1600:
+            return 0.0
+
+        audio_array = np.asarray(audio_array, dtype=np.float32)
+        inputs = self.feature_extractor(
+            audio_array,
+            sampling_rate=16000,
+            return_tensors="pt",
+            padding=True
+        )
+        inputs = {k: v.to(self.device) for k, v in inputs.items()}
+
         with torch.no_grad():
-            outputs = self.xlsr(**inputs)
-            pooled = torch.mean(outputs.last_hidden_state, dim=1)
-            spoof_prob = self.classifier(pooled)
-        return spoof_prob.item()
+            logits = self.model(**inputs).logits
+            probs = torch.softmax(logits, dim=-1)[0]
+            raw_prob = float(probs[self.fake_idx].item())
+
+        if self.smoothed_score is None:
+            self.smoothed_score = raw_prob
+        else:
+            self.smoothed_score = (self.alpha * raw_prob) + ((1.0 - self.alpha) * self.smoothed_score)
+
+        return float(self.smoothed_score)
 
 import json
 
