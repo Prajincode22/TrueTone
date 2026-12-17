@@ -138,7 +138,7 @@ TrueTone's acoustic pipeline and robustness testing are anchored on established 
 
 ## Team
 
-Built by **Team Horizon** (Department of CSE – IoT, Nandha Engineering College) for **Smart India Hackathon (SIH) 2026** and the **Seva First Innovation Challenge**.
+Built solely by **Prajin Sankar A.U (Team Horizon)** (Department of CSE – IoT, Nandha Engineering College) for **Smart India Hackathon (SIH) 2026** and the **Seva First Innovation Challenge**.
 
 - **GitHub:** [@Prajincode22](https://github.com/Prajincode22)
 
